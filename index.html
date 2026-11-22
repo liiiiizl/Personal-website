@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e100e">
+<meta name="description" content="个人产品开发者，做家庭自动化与网站搭建。这里是我的个人栈：正在做的项目、做事的顺序、以及可以聊的事。">
+<title>李政霖 · 个人栈</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body data-page="home">
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="masthead">
+  <div class="wrap mast-inner">
+    <!-- 替换：李政霖 → 你的名字 / 昵称（全站一致） -->
+    <a class="wordmark" href="index.html">李政霖<span class="dot">.</span><small>Personal Stack</small></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>菜单</button>
+    <nav class="site-nav" id="nav" aria-label="主导航">
+      <a href="index.html" aria-current="page"><span>首页</span><span class="nav-en" lang="en">Home</span></a>
+      <a href="about.html"><span>关于</span><span class="nav-en" lang="en">About</span></a>
+      <a href="projects.html"><span>项目</span><span class="nav-en" lang="en">Projects</span></a>
+      <a href="contact.html"><span>联系</span><span class="nav-en" lang="en">Contact</span></a>
+    </nav>
+    <a class="mast-contact" href="contact.html">聊一聊 <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="readline" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <section class="wrap home-hero">
+    <div class="hero-kicker">
+      <span>Personal Stack</span>
+      <span>个人产品 · 网站搭建</span>
+    </div>
+
+    <div class="hero-layout">
+      <h1 class="mast-title">
+        <span class="mast-title-name">李政霖<i class="dot" aria-hidden="true"></i></span>
+        <span class="mast-title-sub"><span>个人产品开发者</span><span class="sep">/</span><span>网站搭建</span></span>
+      </h1>
+
+      <div class="home-intro">
+        <p class="hero-role">做小而实用的东西</p>
+        <p>让灯知道人什么时候离开，让一个网站不靠别人也能自己更新。这里放着正在做的项目、做事的顺序，和可以聊的事。</p>
+        <div class="actions">
+          <a class="btn-solid" href="projects.html">看看项目 <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="about.html">关于我</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-meta">
+      <span>3 个项目在迭代</span>
+      <span>常驻 UTC+8</span>
+      <span class="live">可接新项目</span>
+    </div>
+  </section>
+
+  <section class="wrap section" id="work" aria-labelledby="work-title">
+    <div class="section-head">
+      <div>
+        <p class="overline">01 — Selected Work</p>
+        <h2 id="work-title">精选作品</h2>
+      </div>
+      <a class="text-link" href="projects.html">全部项目 <span aria-hidden="true">→</span></a>
+    </div>
+
+    <ul class="feature-grid">
+      <li data-reveal style="--i:0">
+        <a class="feature-link" href="projects.html#lamp">
+          <div class="project-cover cover-lamp" data-cover aria-hidden="true">
+            <div class="cover-sheet">
+              <span class="cover-label">Smart Home</span>
+              <span class="cover-name"><span>人走</span><span>灯关</span></span>
+              <span class="cover-rule"></span>
+              <span class="cover-caption">存在感知 · 照明联动</span>
+            </div>
+          </div>
+          <span class="feature-info">
+            <span class="overline">智能家居 · 自用</span>
+            <strong>人走灯关</strong>
+            <span class="feature-note">毫米波 + 门窗传感器，延时关灯</span>
+          </span>
+        </a>
+      </li>
+      <li data-reveal style="--i:1">
+        <a class="feature-link" href="projects.html#studio">
+          <div class="project-cover cover-studio" data-cover aria-hidden="true">
+            <div class="cover-sheet">
+              <span class="cover-label">Web Studio</span>
+              <span class="cover-name"><span>个人</span><span>建站</span></span>
+              <span class="cover-rule"></span>
+              <span class="cover-caption">结构 · 交付 · 维护</span>
+            </div>
+          </div>
+          <span class="feature-info">
+            <span class="overline">网站搭建 · 服务</span>
+            <strong>一个人的建站流程</strong>
+            <span class="feature-note">做完之后，你自己也能改</span>
+          </span>
+        </a>
+      </li>
+      <li data-reveal style="--i:2">
+        <a class="feature-link" href="projects.html#panel">
+          <div class="project-cover cover-panel" data-cover aria-hidden="true">
+            <div class="cover-sheet">
+              <span class="cover-label">Interface</span>
+              <span class="cover-name"><span>设备</span><span>面板</span></span>
+              <span class="cover-rule"></span>
+              <span class="cover-caption">全屋状态一屏看完</span>
+            </div>
+          </div>
+          <span class="feature-info">
+            <span class="overline">界面设计 · 自用工具</span>
+            <strong>设备状态面板</strong>
+            <span class="feature-note">房间里有没有人，一眼就知道</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap section" id="stack" aria-labelledby="stack-title">
+    <div class="section-head">
+      <div>
+        <p class="overline">02 — The Stack</p>
+        <h2 id="stack-title">我的个人栈</h2>
+      </div>
+      <p class="overline">四层，够用就好</p>
+    </div>
+
+    <ul class="index-links">
+      <li data-reveal style="--i:0">
+        <a href="about.html">
+          <strong>关于我</strong>
+          <span class="en">Personal HQ</span>
+          <small>我是谁、习惯怎么做事，以及为什么偏爱小尺度的问题。</small>
+        </a>
+      </li>
+      <li data-reveal style="--i:1">
+        <a href="projects.html">
+          <strong>项目</strong>
+          <span class="en">Projects</span>
+          <small>人走灯关、建站流程和自用面板的来龙去脉。</small>
+        </a>
+      </li>
+      <li data-reveal style="--i:2">
+        <a href="about.html#work-style">
+          <strong>工作方式</strong>
+          <span class="en">How I Work</span>
+          <small>从一句模糊的需求，到一件能天天用的东西，中间的四步。</small>
+        </a>
+      </li>
+      <li data-reveal style="--i:3">
+        <a href="contact.html">
+          <strong>联系</strong>
+          <span class="en">Contact</span>
+          <small>写邮件或加微信，说清楚场景就够了，不用先想好方案。</small>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap manifesto" aria-labelledby="manifesto-title">
+    <p class="overline" id="manifesto-title">03 — 做事顺序</p>
+    <blockquote>
+      先把东西做到能用，再谈它好不好看。<br>
+      能用之后，<em>好看才是效率的一部分。</em>
+      <cite>—— 我的做事顺序</cite>
+    </blockquote>
+  </section>
+
+  <section class="wrap section" id="now" aria-labelledby="now-title">
+    <div class="section-head">
+      <div>
+        <p class="overline">04 — Now</p>
+        <h2 id="now-title">现在</h2>
+      </div>
+      <p class="overline">2026 年冬</p>
+    </div>
+
+    <div class="now-grid">
+      <div class="now-cell" data-reveal style="--i:0">
+        <p class="overline">Doing</p>
+        <h3>手上在做的</h3>
+        <ul class="now-list">
+          <li>人走灯关 v2：调传感器布点，压住误触发</li>
+          <li>一套能自己改的建站结构，交给朋友试</li>
+          <li>把设备面板搬到手机上，先做减法</li>
+        </ul>
+      </div>
+      <div class="now-cell" data-reveal style="--i:1">
+        <p class="overline">Learning</p>
+        <h3>正在学的</h3>
+        <ul class="now-list">
+          <li>家庭自动化里的「本地优先」</li>
+          <li>前端性能，以及半年后还能看懂的代码</li>
+          <li>一点电路和传感器的基础</li>
+        </ul>
+      </div>
+      <div class="now-cell now-cell--status" data-reveal style="--i:2">
+        <p class="overline">Open</p>
+        <h3>可以找我聊</h3>
+        <ul class="now-list">
+          <li>个人站、小生意站，从 0 到上线</li>
+          <li>家里那件一直凑合的麻烦事</li>
+          <li>把重复劳动写成一条命令</li>
+        </ul>
+        <a class="text-link" href="contact.html">说说你的场景 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <a class="wordmark" href="index.html">李政霖<span class="dot">.</span><small>Personal Stack</small></a>
+    <div class="foot-meta">
+      <span>个人产品开发者 · 网站搭建</span>
+      <span>© 2026 李政霖</span>
+    </div>
+    <!-- 替换：邮箱 -->
+    <a class="text-link" href="mailto:549435031@qq.com">549435031@qq.com</a>
+  </div>
+</footer>
+
+</body>
+</html>
