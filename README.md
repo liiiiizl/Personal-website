@@ -88,6 +88,12 @@ UPDATE daigou.lzl_messages SET is_visible = 1 WHERE id = 1;
 DELETE FROM daigou.lzl_messages WHERE id = 1;
 ```
 
+## SEO 与分享
+
+- 站点对外地址在 `config/site.json` 的 `url`。改完重启服务，`canonical`、`og:url`、`og:image`、`sitemap.xml` 和 `robots.txt` 会自动使用新地址。
+- 首页已包含 Open Graph、Twitter Card 和 JSON-LD（Person）信息；分享封面是 `assets/og-image.png`（1200×630）。
+- `/sitemap.xml` 和 `/robots.txt` 由服务动态生成；后台 `/admin` 不收录。
+
 ## 文件
 
 - `index.html`：页面内容
@@ -95,18 +101,21 @@ DELETE FROM daigou.lzl_messages WHERE id = 1;
 - `assets/style.css`：版式、项目插画、留言板和响应式样式
 - `assets/site.js`：导航、滚动动效、项目详情、复制和留言板交互
 - `assets/admin.css`、`assets/admin.js`：后台样式与交互
+- `assets/og-image.png`：社交分享封面（1200×630）
 - `assets/favicon.svg`：站点图标
-- `robots.txt`：禁止抓取 `/admin`
-- `serve.mjs`：静态服务 + 留言板 / 管理后台 API
+- `serve.mjs`：静态服务 + 留言板 / 管理后台 API + SEO 文件
 - `lib/db.mjs`：MySQL 连接池与建表
 - `lib/admin.mjs`：管理会话、Cookie 和密码校验
+- `lib/site.mjs`：读取站点对外地址
 - `scripts/init-db.mjs`：初始化数据库
 - `config/db.json`、`config/admin.json`：本地连接与管理密码（不提交）
+- `config/site.json`：站点对外地址（部署前修改）
+- `/sitemap.xml`、`/robots.txt`：由 `serve.mjs` 动态生成
 
 ## 修改内容
 
 - 姓名、简介与联系方式直接修改 `index.html`。
-- 三个作品卡片的文案在 `index.html`，弹窗详情在 `assets/site.js` 的 `projects` 对象中。
+- 四个作品卡片的文案在 `index.html`，弹窗详情在 `assets/site.js` 的 `projects` 对象中。
 - 主色、字体和间距集中在 `assets/style.css` 顶部的 `:root`。
 
 ## 部署
@@ -115,6 +124,7 @@ DELETE FROM daigou.lzl_messages WHERE id = 1;
 
 - 服务器安装 Node.js 18+，把项目上传后执行 `npm install --omit=dev`。
 - 在服务器上创建 `config/db.json` 和 `config/admin.json`（内容不要提交），执行 `npm run db:init`。
+- 把 `config/site.json` 的 `url` 改成正式域名（不带结尾斜杠，例如 `https://example.com`），重启服务。
 - 用 `node serve.mjs` 或进程管理器（systemd / pm2）常驻运行。
 - 服务默认只监听 `127.0.0.1:4173`，对外部署时建议用 Nginx 反向代理，而不是直接改监听地址。
 - Nginx 反向代理时设置环境变量 `TRUST_PROXY=1`，否则所有请求会被当成同一个 IP，影响留言频率限制和后台登录限流；同时转发 `X-Forwarded-Proto: https`，会话 Cookie 会自动加上 `Secure`。

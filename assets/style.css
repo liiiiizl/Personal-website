@@ -11,6 +11,9 @@
   --line-dark: rgba(29, 29, 27, 0.19);
   --orange: #f46445;
   --orange-soft: #f9b29f;
+  --orange-ink: #c23f1c;
+  --orange-deep: #d94a25;
+  --contact-accent: #ffd9c9;
   --blue: #3156d3;
   --blue-deep: #1e329b;
   --acid: #ddff5f;
@@ -282,7 +285,7 @@ ol {
 .accent-word {
   position: relative;
   display: inline-block;
-  color: var(--orange);
+  color: var(--orange-deep);
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
@@ -821,8 +824,7 @@ ol {
 }
 
 .section-side p span {
-  font-size: 8px;
-  opacity: 0.65;
+  font-size: 9px;
 }
 
 .section-title {
@@ -1059,6 +1061,10 @@ ol {
 }
 
 .project-card--web {
+  grid-column: span 5;
+}
+
+.project-card--snap {
   grid-column: span 5;
 }
 
@@ -1492,6 +1498,147 @@ ol {
   box-shadow: 0 0 0 12px rgba(244, 100, 69, 0.17);
 }
 
+/* ---------- SnapGlobal ---------- */
+.project-card--snap .project-visual {
+  color: var(--ink);
+  background: var(--acid);
+}
+
+.project-card--snap .project-visual::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(29, 29, 27, 0.18) 0.8px, transparent 0.8px);
+  background-size: 13px 13px;
+  content: "";
+  mask-image: linear-gradient(155deg, #000, transparent 72%);
+}
+
+.snap-phone {
+  position: absolute;
+  width: 62%;
+  max-width: 300px;
+  top: 50%;
+  left: 50%;
+  padding: 13px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 10px 12px 0 rgba(29, 29, 27, 0.16);
+  transform: translate(-50%, -47%);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.project-card--snap:hover .snap-phone {
+  transform: translate(-50%, -49%) rotate(-1.2deg);
+}
+
+.snap-camera {
+  position: relative;
+  display: grid;
+  height: 175px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: linear-gradient(150deg, #1d1d1b, #34342f);
+}
+
+.snap-camera::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(221, 255, 95, 0.09) 0 1px, transparent 1px 9px);
+  content: "";
+}
+
+.snap-lens {
+  width: 70px;
+  height: 70px;
+  border: 1px solid rgba(221, 255, 95, 0.75);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 12px rgba(221, 255, 95, 0.12);
+}
+
+.snap-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: var(--acid);
+  border-style: solid;
+}
+
+.snap-corner--tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+.snap-corner--tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+.snap-corner--bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+.snap-corner--br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+.snap-scan {
+  position: absolute;
+  right: 12%;
+  left: 12%;
+  height: 1px;
+  background: var(--acid);
+  box-shadow: 0 0 8px rgba(221, 255, 95, 0.8);
+  animation: snapScan 3.4s ease-in-out infinite;
+}
+
+@keyframes snapScan {
+  0%,
+  100% { transform: translateY(-52px); }
+  50% { transform: translateY(52px); }
+}
+
+.snap-camera small {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  color: var(--acid);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+.snap-results {
+  margin-top: 11px;
+  border-top: 1px solid var(--ink);
+}
+
+.snap-results div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(29, 29, 27, 0.25);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.snap-results strong {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.snap-foot {
+  margin-top: 9px;
+  color: rgba(29, 29, 27, 0.6);
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.snap-note {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  padding: 5px 8px;
+  border: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.project-card--snap .project-info h3 {
+  font-size: clamp(24px, 2vw, 30px);
+  letter-spacing: -0.045em;
+}
+
 /* ---------- Process ---------- */
 .process {
   padding-top: clamp(100px, 12vw, 170px);
@@ -1515,6 +1662,10 @@ ol {
   position: relative;
   display: grid;
   grid-template-columns: 180px 1fr;
+}
+
+.process-main {
+  min-width: 0;
 }
 
 .process .section-side {
@@ -1582,7 +1733,7 @@ ol {
 .step-en {
   justify-self: end;
   padding-top: 9px;
-  color: rgba(242, 239, 230, 0.28);
+  color: rgba(242, 239, 230, 0.5);
 }
 
 /* ---------- Now ---------- */
@@ -1635,7 +1786,7 @@ ol {
 }
 
 .now-grid article > span {
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 
 .now-grid h3 {
@@ -1684,7 +1835,7 @@ ol {
 
 .contact .eyebrow {
   margin-bottom: 25px;
-  color: var(--orange-soft);
+  color: var(--contact-accent);
 }
 
 .contact h2 {
@@ -1704,7 +1855,7 @@ ol {
 .contact-copy > p:last-child {
   max-width: 590px;
   margin-top: 38px;
-  color: rgba(242, 239, 230, 0.68);
+  color: rgba(242, 239, 230, 0.92);
   font-size: 14px;
   line-height: 1.9;
 }
@@ -1731,7 +1882,7 @@ ol {
 }
 
 .contact-mail small {
-  color: rgba(242, 239, 230, 0.56);
+  color: rgba(242, 239, 230, 0.9);
   font-family: var(--sans);
   font-size: 10px;
 }
@@ -1777,7 +1928,7 @@ ol {
 }
 
 .copy-button small {
-  color: rgba(242, 239, 230, 0.55);
+  color: rgba(242, 239, 230, 0.9);
   font-family: var(--mono);
   font-size: 8px;
 }
@@ -2113,7 +2264,7 @@ ol {
 
 .dialog-heading h2 {
   font-family: var(--serif);
-  font-size: clamp(42px, 7vw, 72px);
+  font-size: clamp(36px, 5.2vw, 60px);
   font-weight: 600;
   letter-spacing: -0.06em;
   line-height: 1.1;
@@ -2152,7 +2303,7 @@ ol {
 }
 
 .dialog-facts dt {
-  color: rgba(242, 239, 230, 0.4);
+  color: rgba(242, 239, 230, 0.62);
   font-family: var(--mono);
   font-size: 8px;
 }
@@ -2241,6 +2392,10 @@ ol {
   .project-card--lamp,
   .project-card--panel,
   .project-card--web {
+    grid-column: span 6;
+  }
+
+  .project-card--snap {
     grid-column: span 6;
   }
 
@@ -2434,6 +2589,10 @@ ol {
   .project-card--lamp,
   .project-card--panel,
   .project-card--web {
+    grid-column: span 12;
+  }
+
+  .project-card--snap {
     grid-column: span 12;
   }
 

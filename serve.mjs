@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,9 +14,11 @@ import {
   verifySession
 } from "./lib/admin.mjs";
 import { createPool, ensureSchema, loadConfig, messagesTable } from "./lib/db.mjs";
+import { loadSiteConfig } from "./lib/site.mjs";
 
 const port = Number(process.argv[2]) || Number(process.env.PORT) || 4173;
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
+const siteConfig = await loadSiteConfig(port);
 
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
@@ -65,6 +67,16 @@ const server = createServer(async (request, response) => {
   try {
     const host = request.headers.host || "127.0.0.1";
     const url = new URL(request.url || "/", `http://${host}`);
+
+    if (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        response.writeHead(405, { "Content-Type": "text/plain; charset=utf-8", Allow: "GET, HEAD" });
+        response.end("405 · 方法不允许");
+        return;
+      }
+      serveSeoFile(request, response, url.pathname);
+      return;
+    }
 
     if (url.pathname.startsWith("/api/")) {
       await handleApi(request, response, url);
@@ -630,6 +642,47 @@ function methodNotAllowed(response, allow) {
   response.end(body);
 }
 
+/* ---------- SEO 文件 ---------- */
+
+function serveSeoFile(request, response, pathname) {
+  const isSitemap = pathname === "/sitemap.xml";
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const body = isSitemap
+    ? `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${escapeXml(siteConfig.url)}/</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+`
+    : `User-agent: *
+Disallow: /admin
+
+Sitemap: ${siteConfig.url}/sitemap.xml
+`;
+
+  response.writeHead(200, {
+    "Content-Type": isSitemap ? "application/xml; charset=utf-8" : "text/plain; charset=utf-8",
+    "Content-Length": Buffer.byteLength(body),
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff"
+  });
+
+  if (request.method === "HEAD") response.end();
+  else response.end(body);
+}
+
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 /* ---------- 静态资源 ---------- */
 
 function serveStatic(request, response, pathname) {
@@ -673,6 +726,20 @@ function serveStatic(request, response, pathname) {
     headers["Referrer-Policy"] = "no-referrer";
     headers["Content-Security-Policy"] =
       "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+  }
+
+  if (extname(filePath).toLowerCase() === ".html") {
+    const html = readFileSync(filePath, "utf8").replaceAll("__SITE_URL__", siteConfig.url);
+    const body = Buffer.from(html, "utf8");
+    headers["Content-Type"] = "text/html; charset=utf-8";
+    headers["Content-Length"] = body.length;
+    response.writeHead(200, headers);
+    if (request.method === "HEAD") {
+      response.end();
+      return;
+    }
+    response.end(body);
+    return;
   }
 
   response.writeHead(200, headers);
