@@ -1,0 +1,5 @@
+{
+  "password": "change-me-to-a-strong-password",
+  "sessionSecret": "change-me-to-a-long-random-string-at-least-32-chars",
+  "sessionHours": 12
+}

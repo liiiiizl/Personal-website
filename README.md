@@ -1,7 +1,7 @@
 # 李政霖 · 个人网站
 
 一套无框架、无构建步骤的中文个人作品集，包含个人介绍、精选作品、做事方式、留言板和联系方式。
-页面是纯 HTML / CSS / JavaScript，留言板由零依赖的 Node 服务和 MySQL 支撑。
+页面是纯 HTML / CSS / JavaScript，留言板和留言管理后台由零依赖的 Node 服务和 MySQL 支撑。
 
 ## 本地预览
 
@@ -52,7 +52,27 @@ npm run db:init
 
 表结构：`id`、`name`、`content`、`ip_hash`（不存原始 IP）、`is_visible`、`created_at`。
 
-### 管理留言
+## 留言管理后台
+
+后台地址：<http://127.0.0.1:4173/admin>
+
+- 管理密码保存在 `config/admin.json`（已被 `.gitignore` 忽略，不会进仓库），模板见 `config/admin.example.json`。
+- 换密码：修改 `config/admin.json` 里的 `password`，重启服务。`sessionSecret` 用于签名登录状态，换掉会让已登录会话立即失效。
+- 登录状态默认保持 12 小时（`sessionHours`）。
+- 后台可以查看全部留言、按「展示中 / 已隐藏」筛选、按昵称或内容搜索、隐藏 / 展示、删除，顶部显示总数、展示数、隐藏数和今日新增。
+- 安全措施：密码登录 + 失败次数限制（10 分钟内 8 次）、HttpOnly + SameSite=Strict 的会话 Cookie、Origin 校验、页面与接口 `noindex`，`robots.txt` 也禁止抓取 `/admin`。
+- 隐藏的留言会保留在数据库里，只是不再出现在首页；后台随时可以恢复。
+
+后台接口：
+
+- `POST /api/admin/login`：登录，JSON `{ "password": "..." }`。
+- `POST /api/admin/logout`：退出。
+- `GET /api/admin/session`：检查登录状态。
+- `GET /api/admin/messages?filter=all|visible|hidden&q=关键词&page=1`：留言列表（每页 20 条）。
+- `PATCH /api/admin/messages/:id`：隐藏或恢复，JSON `{ "visible": false }`。
+- `DELETE /api/admin/messages/:id`：删除。
+
+### 直接用 SQL 管理
 
 ```sql
 -- 查看最新留言
@@ -71,13 +91,17 @@ DELETE FROM daigou.lzl_messages WHERE id = 1;
 ## 文件
 
 - `index.html`：页面内容
+- `admin.html`：留言管理后台页面
 - `assets/style.css`：版式、项目插画、留言板和响应式样式
 - `assets/site.js`：导航、滚动动效、项目详情、复制和留言板交互
+- `assets/admin.css`、`assets/admin.js`：后台样式与交互
 - `assets/favicon.svg`：站点图标
-- `serve.mjs`：静态服务 + 留言板 API
+- `robots.txt`：禁止抓取 `/admin`
+- `serve.mjs`：静态服务 + 留言板 / 管理后台 API
 - `lib/db.mjs`：MySQL 连接池与建表
+- `lib/admin.mjs`：管理会话、Cookie 和密码校验
 - `scripts/init-db.mjs`：初始化数据库
-- `config/db.json`：本地数据库连接信息（不提交）
+- `config/db.json`、`config/admin.json`：本地连接与管理密码（不提交）
 
 ## 修改内容
 
@@ -90,6 +114,7 @@ DELETE FROM daigou.lzl_messages WHERE id = 1;
 留言板需要 Node 服务和 MySQL，不能再把整个目录直接传到纯静态托管。
 
 - 服务器安装 Node.js 18+，把项目上传后执行 `npm install --omit=dev`。
-- 在服务器上创建 `config/db.json`（内容不要提交），执行 `npm run db:init`。
+- 在服务器上创建 `config/db.json` 和 `config/admin.json`（内容不要提交），执行 `npm run db:init`。
 - 用 `node serve.mjs` 或进程管理器（systemd / pm2）常驻运行。
 - 服务默认只监听 `127.0.0.1:4173`，对外部署时建议用 Nginx 反向代理，而不是直接改监听地址。
+- Nginx 反向代理时设置环境变量 `TRUST_PROXY=1`，否则所有请求会被当成同一个 IP，影响留言频率限制和后台登录限流；同时转发 `X-Forwarded-Proto: https`，会话 Cookie 会自动加上 `Secure`。

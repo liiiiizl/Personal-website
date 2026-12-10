@@ -3,6 +3,16 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  adminCookieName,
+  buildExpiredSessionCookie,
+  buildSessionCookie,
+  createSession,
+  loadAdminConfig,
+  parseCookies,
+  passwordMatches,
+  verifySession
+} from "./lib/admin.mjs";
 import { createPool, ensureSchema, loadConfig, messagesTable } from "./lib/db.mjs";
 
 const port = Number(process.argv[2]) || Number(process.env.PORT) || 4173;
@@ -14,6 +24,7 @@ const mimeTypes = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -31,12 +42,24 @@ await ensureSchema(pool).then(
   (error) => console.error(`数据库连接失败：${error.message}`)
 );
 
+let adminConfig = null;
+try {
+  adminConfig = await loadAdminConfig();
+  console.log("留言管理后台已启用：/admin");
+} catch (error) {
+  console.error(`留言管理后台未启用：${error.message}`);
+}
+
 /* ---------- 留言板 API ---------- */
 
 const rateBuckets = new Map();
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_MAX_PER_WINDOW = 10;
 const RATE_MIN_GAP_MS = 15 * 1000;
+
+const loginFailures = new Map();
+const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 8;
 
 const server = createServer(async (request, response) => {
   try {
@@ -72,6 +95,10 @@ const server = createServer(async (request, response) => {
 });
 
 async function handleApi(request, response, url) {
+  if (url.pathname.startsWith("/api/admin/")) {
+    return handleAdminApi(request, response, url);
+  }
+
   if (url.pathname === "/api/health") {
     if (request.method !== "GET") return methodNotAllowed(response, "GET");
     try {
@@ -187,10 +214,307 @@ async function createMessage(request, response) {
   }
 }
 
+/* ---------- 管理后台 API ---------- */
+
+async function handleAdminApi(request, response, url) {
+  response.setHeader("X-Robots-Tag", "noindex, nofollow");
+
+  if (url.pathname === "/api/admin/login") {
+    if (request.method !== "POST") return methodNotAllowed(response, "POST");
+    return adminLogin(request, response);
+  }
+
+  if (url.pathname === "/api/admin/logout") {
+    if (request.method !== "POST") return methodNotAllowed(response, "POST");
+    return adminLogout(request, response);
+  }
+
+  if (url.pathname === "/api/admin/session") {
+    if (request.method !== "GET") return methodNotAllowed(response, "GET");
+    if (!adminConfig) {
+      sendJson(response, 503, { authenticated: false, message: "管理后台未配置。" });
+      return;
+    }
+    const authenticated = isAdminAuthenticated(request);
+    sendJson(response, 200, { authenticated });
+    return;
+  }
+
+  if (!requireAdmin(request, response)) return;
+
+  if (url.pathname === "/api/admin/messages") {
+    if (request.method !== "GET") return methodNotAllowed(response, "GET");
+    return listAdminMessages(request, response, url);
+  }
+
+  const match = url.pathname.match(/^\/api\/admin\/messages\/(\d+)$/);
+  if (match) {
+    const id = Number(match[1]);
+    if (request.method === "PATCH") return updateAdminMessage(request, response, id);
+    if (request.method === "DELETE") return deleteAdminMessage(request, response, id);
+    return methodNotAllowed(response, "PATCH, DELETE");
+  }
+
+  sendJson(response, 404, { ok: false, message: "接口不存在" });
+}
+
+async function adminLogin(request, response) {
+  if (!adminConfig) {
+    sendJson(response, 503, { ok: false, message: "管理后台未配置。" });
+    return;
+  }
+
+  if (!isSameOrigin(request)) {
+    sendJson(response, 403, { ok: false, message: "请求来源不正确。" });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJson(request, 4 * 1024);
+  } catch {
+    sendJson(response, 400, { ok: false, message: "请求格式不对。" });
+    return;
+  }
+
+  const ip = clientIp(request);
+  const limited = checkLoginLimit(ip);
+  if (limited) {
+    response.setHeader("Retry-After", String(limited.retryAfter));
+    sendJson(response, 429, {
+      ok: false,
+      message: `尝试次数太多，${limited.retryAfter} 秒后再试。`,
+      retryAfter: limited.retryAfter
+    });
+    return;
+  }
+
+  if (typeof body.password !== "string" || !passwordMatches(body.password, adminConfig.password)) {
+    registerLoginFailure(ip);
+    sendJson(response, 401, { ok: false, message: "密码不对。" });
+    return;
+  }
+
+  clearLoginFailures(ip);
+  const { token, maxAge } = createSession(adminConfig.sessionSecret, adminConfig.sessionHours);
+  const secure = request.headers["x-forwarded-proto"] === "https";
+  response.setHeader("Set-Cookie", buildSessionCookie(token, maxAge, secure));
+  sendJson(response, 200, { ok: true, expiresIn: maxAge });
+}
+
+function adminLogout(request, response) {
+  if (!isSameOrigin(request)) {
+    sendJson(response, 403, { ok: false, message: "请求来源不正确。" });
+    return;
+  }
+
+  const secure = request.headers["x-forwarded-proto"] === "https";
+  response.setHeader("Set-Cookie", buildExpiredSessionCookie(secure));
+  sendJson(response, 200, { ok: true });
+}
+
+function isAdminAuthenticated(request) {
+  if (!adminConfig) return false;
+  const cookies = parseCookies(request.headers.cookie || "");
+  return verifySession(cookies[adminCookieName], adminConfig.sessionSecret);
+}
+
+function requireAdmin(request, response) {
+  if (!adminConfig) {
+    sendJson(response, 503, { ok: false, authenticated: false, message: "管理后台未配置。" });
+    return false;
+  }
+  if (!isAdminAuthenticated(request)) {
+    sendJson(response, 401, { ok: false, authenticated: false, message: "请先登录。" });
+    return false;
+  }
+  return true;
+}
+
+function isSameOrigin(request) {
+  const origin = request.headers.origin;
+  if (!origin) return true;
+  const host = request.headers.host;
+  if (!host) return false;
+  return origin === `http://${host}` || origin === `https://${host}`;
+}
+
+function checkLoginLimit(key) {
+  const entry = loginFailures.get(key);
+  if (!entry) return null;
+
+  const now = Date.now();
+  if (now - entry.firstAt > LOGIN_WINDOW_MS) {
+    loginFailures.delete(key);
+    return null;
+  }
+  if (entry.count < LOGIN_MAX_FAILURES) return null;
+
+  return { retryAfter: Math.ceil((LOGIN_WINDOW_MS - (now - entry.firstAt)) / 1000) };
+}
+
+function registerLoginFailure(key) {
+  const now = Date.now();
+  const entry = loginFailures.get(key);
+
+  if (!entry || now - entry.firstAt > LOGIN_WINDOW_MS) {
+    loginFailures.set(key, { firstAt: now, count: 1 });
+  } else {
+    entry.count += 1;
+  }
+
+  if (loginFailures.size > 1000) {
+    for (const [ip, value] of loginFailures) {
+      if (now - value.firstAt > LOGIN_WINDOW_MS) loginFailures.delete(ip);
+    }
+  }
+}
+
+function clearLoginFailures(key) {
+  loginFailures.delete(key);
+}
+
+async function listAdminMessages(request, response, url) {
+  const filter = url.searchParams.get("filter") || "all";
+  const q = (url.searchParams.get("q") || "").trim().slice(0, 60);
+  const requestedPage = Number.parseInt(url.searchParams.get("page") || "1", 10);
+  const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1;
+  const pageSize = 20;
+
+  const clauses = [];
+  const params = [];
+
+  if (filter === "visible") clauses.push("is_visible = 1");
+  else if (filter === "hidden") clauses.push("is_visible = 0");
+
+  if (q) {
+    const like = `%${escapeLike(q)}%`;
+    clauses.push("(name LIKE ? OR content LIKE ?)");
+    params.push(like, like);
+  }
+
+  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
+
+  try {
+    const [countRows] = await pool.query(
+      `SELECT COUNT(*) AS total FROM ${messagesTable} ${where}`,
+      params
+    );
+    const total = Number(countRows[0].total);
+    const pages = Math.max(1, Math.ceil(total / pageSize));
+    const currentPage = Math.min(page, pages);
+    const offset = (currentPage - 1) * pageSize;
+
+    const [rows] = await pool.query(
+      `SELECT id, name, content, is_visible, UNIX_TIMESTAMP(created_at) AS ts
+         FROM ${messagesTable} ${where}
+        ORDER BY id DESC
+        LIMIT ? OFFSET ?`,
+      [...params, pageSize, offset]
+    );
+
+    const [statRows] = await pool.query(
+      `SELECT COUNT(*) AS total,
+              COALESCE(SUM(is_visible = 1), 0) AS visible,
+              COALESCE(SUM(is_visible = 0), 0) AS hidden,
+              COALESCE(SUM(created_at >= CURDATE()), 0) AS today
+         FROM ${messagesTable}`
+    );
+    const stats = statRows[0];
+
+    sendJson(response, 200, {
+      ok: true,
+      messages: rows.map(adminMessage),
+      total,
+      page: currentPage,
+      pages,
+      stats: {
+        total: Number(stats.total),
+        visible: Number(stats.visible),
+        hidden: Number(stats.hidden),
+        today: Number(stats.today)
+      }
+    });
+  } catch (error) {
+    console.error("后台读取留言失败：", error.message);
+    sendJson(response, 503, { ok: false, message: "读取留言失败，请稍后再试。" });
+  }
+}
+
+async function updateAdminMessage(request, response, id) {
+  if (!isSameOrigin(request)) {
+    sendJson(response, 403, { ok: false, message: "请求来源不正确。" });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJson(request, 4 * 1024);
+  } catch {
+    sendJson(response, 400, { ok: false, message: "请求格式不对。" });
+    return;
+  }
+
+  if (typeof body.visible !== "boolean") {
+    sendJson(response, 400, { ok: false, message: "visible 必须是布尔值。" });
+    return;
+  }
+
+  try {
+    const [rows] = await pool.query(`SELECT id FROM ${messagesTable} WHERE id = ?`, [id]);
+    if (rows.length === 0) {
+      sendJson(response, 404, { ok: false, message: "留言不存在。" });
+      return;
+    }
+
+    await pool.query(
+      `UPDATE ${messagesTable} SET is_visible = ? WHERE id = ?`,
+      [body.visible ? 1 : 0, id]
+    );
+    sendJson(response, 200, { ok: true, id, visible: body.visible });
+  } catch (error) {
+    console.error("后台更新留言失败：", error.message);
+    sendJson(response, 503, { ok: false, message: "更新失败，请稍后再试。" });
+  }
+}
+
+async function deleteAdminMessage(request, response, id) {
+  if (!isSameOrigin(request)) {
+    sendJson(response, 403, { ok: false, message: "请求来源不正确。" });
+    return;
+  }
+
+  try {
+    const [result] = await pool.query(`DELETE FROM ${messagesTable} WHERE id = ?`, [id]);
+    if (result.affectedRows === 0) {
+      sendJson(response, 404, { ok: false, message: "留言不存在。" });
+      return;
+    }
+    sendJson(response, 200, { ok: true, id });
+  } catch (error) {
+    console.error("后台删除留言失败：", error.message);
+    sendJson(response, 503, { ok: false, message: "删除失败，请稍后再试。" });
+  }
+}
+
 /* ---------- 工具函数 ---------- */
 
 function toMessage(row) {
   return { id: Number(row.id), name: row.name, content: row.content, ts: Number(row.ts) };
+}
+
+function adminMessage(row) {
+  return {
+    id: Number(row.id),
+    name: row.name,
+    content: row.content,
+    visible: Boolean(row.is_visible),
+    ts: Number(row.ts)
+  };
+}
+
+function escapeLike(value) {
+  return value.replace(/[\\%_]/g, "\\$&");
 }
 
 function cleanText(value, maxLength) {
@@ -209,9 +533,12 @@ function countLinks(text) {
 }
 
 function clientIp(request) {
-  const forwarded = request.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim()) {
-    return forwarded.split(",")[0].trim();
+  // 只有显式配置了反向代理时才信任 X-Forwarded-For，避免被伪造。
+  if (process.env.TRUST_PROXY === "1") {
+    const forwarded = request.headers["x-forwarded-for"];
+    if (typeof forwarded === "string" && forwarded.trim()) {
+      return forwarded.split(",")[0].trim();
+    }
   }
   return request.socket.remoteAddress || "unknown";
 }
@@ -314,13 +641,15 @@ function serveStatic(request, response, pathname) {
     return;
   }
 
-  let filePath = resolve(root, "." + decoded);
-  if (filePath !== root && !filePath.startsWith(root + sep)) {
+  const isAdminPage = decoded === "/admin" || decoded === "/admin/" || decoded === "/admin.html";
+  let filePath = isAdminPage ? join(root, "admin.html") : resolve(root, "." + decoded);
+
+  if (!isAdminPage && filePath !== root && !filePath.startsWith(root + sep)) {
     notFound(response);
     return;
   }
 
-  if (decoded === "/" || (existsSync(filePath) && statSync(filePath).isDirectory())) {
+  if (!isAdminPage && (decoded === "/" || (existsSync(filePath) && statSync(filePath).isDirectory()))) {
     filePath = join(filePath, "index.html");
   }
 
@@ -330,12 +659,23 @@ function serveStatic(request, response, pathname) {
   }
 
   const stat = statSync(filePath);
-  response.writeHead(200, {
+  const headers = {
     "Content-Type": mimeTypes[extname(filePath).toLowerCase()] || "application/octet-stream",
     "Content-Length": stat.size,
     "Cache-Control": "no-cache",
     "X-Content-Type-Options": "nosniff"
-  });
+  };
+
+  if (isAdminPage) {
+    headers["Cache-Control"] = "no-store";
+    headers["X-Robots-Tag"] = "noindex, nofollow";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    headers["Content-Security-Policy"] =
+      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+  }
+
+  response.writeHead(200, headers);
 
   if (request.method === "HEAD") {
     response.end();

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2efe6">
+  <meta name="robots" content="noindex, nofollow">
+  <title>留言管理台 · 李政霖</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/admin.css">
+  <script src="assets/admin.js" defer></script>
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="/" aria-label="回到网站首页">
+      <span class="admin-mark">LZL</span>
+      <span class="admin-brand-copy">
+        <strong>留言管理台</strong>
+        <small>GUESTBOOK ADMIN</small>
+      </span>
+    </a>
+    <div class="admin-header-actions">
+      <a class="admin-site-link" href="/" target="_blank" rel="noreferrer">查看网站 ↗</a>
+      <button class="admin-logout" type="button" data-logout hidden>退出</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-login" data-login-view aria-labelledby="login-title">
+      <p class="admin-kicker">RESTRICTED</p>
+      <h1 id="login-title">进入留言管理台</h1>
+      <p class="admin-login-intro">输入管理密码后，可以查看、隐藏或删除访客留言。隐藏的留言不会出现在网站首页。</p>
+      <form class="admin-login-form" data-login-form>
+        <label class="admin-field">
+          <span>管理密码</span>
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <button class="admin-button" type="submit">
+          进入后台
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="admin-feedback" data-login-feedback role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="admin-dashboard" data-dashboard hidden aria-labelledby="dashboard-title">
+      <div class="admin-dashboard-head">
+        <div>
+          <p class="admin-kicker">GUESTBOOK / OVERVIEW</p>
+          <h1 id="dashboard-title">留言总览</h1>
+        </div>
+        <p class="admin-dashboard-note">隐藏的留言不会出现在网站首页，但会保留在数据库中。</p>
+      </div>
+
+      <div class="admin-stats">
+        <article class="admin-stat">
+          <small>全部留言</small>
+          <strong data-stat="total">0</strong><span>条</span>
+        </article>
+        <article class="admin-stat">
+          <small>展示中</small>
+          <strong data-stat="visible">0</strong><span>条</span>
+        </article>
+        <article class="admin-stat">
+          <small>已隐藏</small>
+          <strong data-stat="hidden">0</strong><span>条</span>
+        </article>
+        <article class="admin-stat">
+          <small>今日新增</small>
+          <strong data-stat="today">0</strong><span>条</span>
+        </article>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-tabs" role="group" aria-label="留言筛选">
+          <button type="button" class="is-active" data-filter="all" aria-pressed="true">全部 <i data-count="all">0</i></button>
+          <button type="button" data-filter="visible" aria-pressed="false">展示中 <i data-count="visible">0</i></button>
+          <button type="button" data-filter="hidden" aria-pressed="false">已隐藏 <i data-count="hidden">0</i></button>
+        </div>
+        <form class="admin-search" data-search-form role="search">
+          <input type="search" name="q" placeholder="搜索昵称或内容" aria-label="搜索留言">
+          <button type="submit">搜索</button>
+        </form>
+      </div>
+
+      <p class="admin-meta" data-meta role="status" aria-live="polite"></p>
+      <div class="admin-list" data-list aria-label="留言列表"></div>
+
+      <div class="admin-pagination">
+        <button type="button" data-page="prev" disabled>← 上一页</button>
+        <span data-page-label></span>
+        <button type="button" data-page="next" disabled>下一页 →</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="admin-toast" data-toast role="status" aria-live="polite"></div>
+  <noscript>
+    <p class="admin-noscript">管理后台需要开启 JavaScript。</p>
+  </noscript>
+</body>
+</html>

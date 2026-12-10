@@ -8,4 +8,5 @@ node_modules/
 .edge-preview-profile/
 
 config/db.json
+config/admin.json
 *.log
