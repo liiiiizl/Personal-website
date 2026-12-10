@@ -1,0 +1,17 @@
+{
+  "name": "lzl-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "李政霖 · 个人作品集（含 MySQL 留言板）",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "db:init": "node scripts/init-db.mjs"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.5"
+  }
+}

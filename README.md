@@ -1,138 +1,95 @@
-# 李政霖 · 个人站
+# 李政霖 · 个人网站
 
-一个深色编辑风的个人网站：首页、关于、项目、联系，四页静态站点，无框架、无外部依赖（字体用系统字，封面是排版生成的，不需要图片）。
+一套无框架、无构建步骤的中文个人作品集，包含个人介绍、精选作品、做事方式、留言板和联系方式。
+页面是纯 HTML / CSS / JavaScript，留言板由零依赖的 Node 服务和 MySQL 支撑。
 
-参考了 `http://114.55.169.242/personal-stack/` 的结构气质（纸张版式、超大标题、细分隔线、粘性预览），但样式、配色、动效和所有文案都是重新写的。
-
----
-
-## 先看
-
-最简单：双击 `index.html`。
-
-想在手机上试、或者让剪贴板功能更正常，用自带的预览脚本（零依赖，只需要 Node）：
+## 本地预览
 
 ```powershell
-cd D:\个人网站
-node serve.mjs
+npm install
+npm start
 ```
 
-然后访问 <http://127.0.0.1:8090/>。端口被占用时换一个：`node serve.mjs 8091`。
+打开 <http://127.0.0.1:4173/>。
 
-> 注意：这台机器上 **8080 已经被你之前的「深表学堂考勤系统」项目占用**（一个 `node server.js` 服务），所以不要用 8080，否则打开的是旧项目。
-> 另外这里的 `python` 是 Microsoft Store 的占位程序，`python -m http.server` 跑不起来，用 `node serve.mjs` 就好。
+也可以直接运行 `node serve.mjs`（等价于 `npm start`），或指定端口：`node serve.mjs 8080`。
 
----
+## 留言板
 
-## 文件结构
+- 页面第 04 区块是留言板，访客可以留下昵称和内容，最新 6 条会公开展示。
+- 接口：
+  - `GET /api/health`：数据库健康检查，返回留言总数。
+  - `GET /api/messages?limit=6`：读取公开留言（`limit` 最大 30）。
+  - `POST /api/messages`：提交留言，JSON 形如 `{ "name": "昵称", "content": "内容" }`。
+- 服务端会校验长度、过滤控制字符、限制链接数量，并按 IP 做频率限制（15 秒内 1 条，每小时最多 10 条）。
+- 留言通过 `textContent` 渲染，HTML 不会被执行。
 
-```
-个人网站/
-├─ index.html          首页：超大标题 / 精选作品 / 个人栈 / 做事顺序 / 现在
-├─ about.html          关于：自述长文 / 工作方式四步 / 关注方向 / 时间线
-├─ projects.html       项目：粘性封面预览 + 三条项目 + 详情面板 + 其他尝试
-├─ contact.html        联系：邮箱微信复制 / 邮件生成器 / 常见问题
-├─ assets/
-│  ├─ style.css        设计系统：颜色、排版、组件、响应式、减少动效
-│  ├─ site.js          交互：导航、滚动进度、淡入、封面视差、项目切换、复制、邮件
-│  └─ favicon.svg      站点图标（「李」字标）
-├─ preview/            预览截图，可删
-├─ serve.mjs           本地预览服务（node serve.mjs，默认 8090）
-└─ README.md
-```
+## 数据库
 
----
+连接信息放在 `config/db.json`（已被 `.gitignore` 忽略，不进仓库）。可从 `config/db.example.json` 复制一份：
 
-## 已填好的 / 还要你确认的
-
-署名已统一换成「李政霖」（含 favicon）。下面这些文案还是我按你给的方向（家用电器「人走灯关」、网站搭建、邮箱、微信）起草的，HTML 里对应位置有 `<!-- 替换：… -->` 注释，发布前请按真实情况过一遍：
-
-| 位置 | 文件 | 现在的内容 | 说明 |
-| --- | --- | --- | --- |
-| 站点署名 | 四个页面的 `<header>` 与 `<footer>` | `李政霖` | 已填好；要改名时全站搜索替换，并同步 `assets/favicon.svg`（或换一张 32×32 的 png） |
-| 首页大标题 | `index.html` | `李政霖.` | 只改 `.mast-title-name` 里的文字即可；名字变长会自动缩小字号，不会撑破版面 |
-| 一句话定位 | 全站 | 个人产品开发者 · 网站搭建 | 首页 `.mast-title-sub`、`<title>`、`<meta name="description">`、页脚 |
-| 首页简介 | `index.html` | 「让灯知道人什么时候离开…」 | 两句话，保持口语 |
-| 首页首屏状态 | `index.html` | 3 个项目在迭代 / 常驻 UTC+8 / 可接新项目 | 按真实情况改，或删掉整行 `.hero-meta` |
-| 精选作品 | `index.html` | 人走灯关 / 一个人的建站流程 / 设备状态面板 | 标题、分类、一句说明；封面文字在 `.cover-sheet` 里 |
-| 个人栈四行 | `index.html` | 关于我 / 项目 / 工作方式 / 联系 | 想加「工具」「知识」页时在这里加一行 |
-| 做事顺序引言 | `index.html` | 「先把东西做到能用…」 | 换成你自己的原则，一句话足够 |
-| 现在 | `index.html` | 在做 / 在学 / 可以聊 | 三格内容，建议每格 3 条、每条一行 |
-| 关于长文 | `about.html` | 「我是李政霖，一个人做产品开发…」 | 两段：第一段是你是谁，第二段是你的做法 |
-| 工作方式 | `about.html` | 01–04 四步 | 四步可以增删，`.step` 复制一份即可 |
-| 关注方向 | `about.html` | 本地优先 / 可维护性 / 传感器 | 段落 + 标签，标签数量随意 |
-| 时间线 | `about.html` | 现在 / 2025 / 2024 / 更早 | 年份用 `<time datetime="2025">2025</time>` |
-| 三个项目 | `projects.html` | 人走灯关 / 建站流程 / 设备面板 | 一处标题要改三个地方：`gallery-frame` 封面、`project-row` 条目、`detail-panel` 详情 |
-| 项目事实 | `projects.html` | 类型 / 状态 / 起点 / 涉及 | `<dl class="detail-facts">`，四格 |
-| 其他尝试 | `projects.html` | 自动化脚本 / 页面模板 / 硬件小实验 | 三条，可以是没做成的 |
-| 联系方式 | `contact.html` + 页脚 | 549435031@qq.com / Lzliiin0812 | 邮箱出现 5 次左右，建议全局搜索替换 |
-| 在线时间 | `contact.html` | 10:00 – 23:00（UTC+8） | 示例，按真实作息改 |
-| 状态标签 | `contact.html` | 可接新项目 | 不接的时候改成「暂不接新项目」并去掉 `.status` 的呼吸点 |
-| 常见问题 | `contact.html` | 工期 / 报价 / 能不能自己改 / 数据在哪 | 四条都是示例答案，尤其报价和工期请按实际改 |
-| 邮件收件人 | `assets/site.js` 顶部 | `OWNER_EMAIL = '549435031@qq.com'` | 邮件生成器用这个地址 |
-
----
-
-## 改配色
-
-颜色都在 `assets/style.css` 顶部的 `:root` 里，改这几个就够：
-
-```css
---bg: #0e100e;        /* 页面底色 */
---ink: #efece0;       /* 主文字 */
---soft: #9ba193;      /* 次要文字 */
---faint: #858c7c;     /* 小标签、注释 */
---rule: #292f27;      /* 分隔线 */
---accent: #c6daa8;    /* 强调色：圆点、按钮、链接悬停 */
+```json
+{
+  "host": "127.0.0.1",
+  "port": 3306,
+  "user": "your_db_user",
+  "password": "your_db_password",
+  "database": "your_database"
+}
 ```
 
-换成暖色（比如米白 + 赭石）时，记得把 `--accent` 的对比度保持在 4.5:1 以上；按钮文字色 `#0d100c` 写死在 `.btn-solid` 里。
+初始化表和检查连接：
 
-字体栈在 `--serif` / `--sans` / `--mono`：中文标题优先 `Songti SC / SimSun`，Windows 上会落到宋体，macOS 上是宋体-简。
+```powershell
+npm run db:init
+```
 
----
+当前本机环境说明：
 
-## 想加内容
+- 数据库是 MySQL 8.4（Windows 服务 `MySQL84`）。
+- 账号 `daigou_app` 只对 `daigou` 库有权限，因此留言表建在 `daigou` 库中，表名 `lzl_messages`（与代购项目的 `dg_` 表互不影响）。
+- 如果以后换成有建库权限的账号，可以把 `config/db.json` 的 `database` 改成独立库名，再跑一次 `npm run db:init`。
 
-**加一个项目**：在 `projects.html` 里复制三块，并保持 `data-work` / `data-frame` / `data-panel` 三个值一致：
+表结构：`id`、`name`、`content`、`ip_hash`（不存原始 IP）、`is_visible`、`created_at`。
 
-1. `.work-canvas` 里加一个 `<div class="gallery-frame" data-frame="新项目">`，里面放 `.project-cover`（也可以直接放 `<img>`）；
-2. `.portfolio-index` 里加一个 `<button class="project-row" data-work="新项目">`；
-3. `.project-detail` 里加一个 `<section class="detail-panel" data-panel="新项目" id="新项目">`。
+### 管理留言
 
-封面配色可以从 `.cover-lamp` / `.cover-studio` / `.cover-panel` 里复制一套，改 `background` 和 `color`。
+```sql
+-- 查看最新留言
+SELECT id, name, content, is_visible, created_at FROM daigou.lzl_messages ORDER BY id DESC;
 
-**加一页**（比如「工具」）：复制 `about.html` 改内容，然后把四个页面 `<nav>` 里的链接一起补上，`aria-current="page"` 放在当前页。
+-- 隐藏一条留言（不删除）
+UPDATE daigou.lzl_messages SET is_visible = 0 WHERE id = 1;
 
-**换封面图**：把 `.project-cover` 里的 `.cover-sheet` 整块替换成 `<img src="…" alt="">`，CSS 的 `aspect-ratio` 和 `overflow:hidden` 会处理裁切。
+-- 恢复显示
+UPDATE daigou.lzl_messages SET is_visible = 1 WHERE id = 1;
 
----
+-- 删除一条
+DELETE FROM daigou.lzl_messages WHERE id = 1;
+```
 
-## 交互说明（都已实测）
+## 文件
 
-- 顶部阅读进度线、导航当前页下划线、移动端「菜单」下拉（Esc 关闭）；
-- 首屏标题随鼠标轻微移动光斑；封面随滚动做视差，尊重 `prefers-reduced-motion`；
-- 内容进入视口淡入，且首屏内容直接显示，不依赖观察器（JS 失败也不会白屏）；
-- 项目页：悬停/点击/键盘方向键切换，地址栏同步 `#lamp`、`#studio`、`#panel`，从首页卡片可以直接深链接到对应项目；
-- 联系方式一键复制（无剪贴板权限时降级提示手动复制）；
-- 邮件生成器：填三行 → 生成 `mailto:`，不经过任何服务器；空字段会提示。
+- `index.html`：页面内容
+- `assets/style.css`：版式、项目插画、留言板和响应式样式
+- `assets/site.js`：导航、滚动动效、项目详情、复制和留言板交互
+- `assets/favicon.svg`：站点图标
+- `serve.mjs`：静态服务 + 留言板 API
+- `lib/db.mjs`：MySQL 连接池与建表
+- `scripts/init-db.mjs`：初始化数据库
+- `config/db.json`：本地数据库连接信息（不提交）
 
----
+## 修改内容
+
+- 姓名、简介与联系方式直接修改 `index.html`。
+- 三个作品卡片的文案在 `index.html`，弹窗详情在 `assets/site.js` 的 `projects` 对象中。
+- 主色、字体和间距集中在 `assets/style.css` 顶部的 `:root`。
 
 ## 部署
 
-纯静态，任意静态托管都可以：
+留言板需要 Node 服务和 MySQL，不能再把整个目录直接传到纯静态托管。
 
-- **GitHub Pages**：推到仓库 → Settings → Pages → 选分支根目录；
-- **Vercel / Netlify**：拖整个文件夹进去即可，无需构建命令；
-- **阿里云 OSS / 腾讯云 COS**：开静态网站托管，入口 `index.html`。
-
-部署前建议：换掉所有 `<!-- 替换 -->` 标记的内容；把 `<title>` 和 `meta description` 改成自己的；确认邮箱/微信无误。
-
----
-
-## 一点说明
-
-- 页面不加载任何第三方资源：没有字体 CDN、没有统计脚本、没有图片请求，断网也能完整打开；
-- 所有「现在可以接」「1–2 天回复」「工期 1–2 周」这类承诺都是起草文案，发布前请按真实情况调整；
-- `preview/` 是验收截图，可以删；删了不影响站点。
+- 服务器安装 Node.js 18+，把项目上传后执行 `npm install --omit=dev`。
+- 在服务器上创建 `config/db.json`（内容不要提交），执行 `npm run db:init`。
+- 用 `node serve.mjs` 或进程管理器（systemd / pm2）常驻运行。
+- 服务默认只监听 `127.0.0.1:4173`，对外部署时建议用 Nginx 反向代理，而不是直接改监听地址。

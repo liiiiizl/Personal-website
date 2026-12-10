@@ -1,4 +1,11 @@
-﻿preview/
+preview/
 *.zip
 .DS_Store
 Thumbs.db
+
+node_modules/
+.npm-cache/
+.edge-preview-profile/
+
+config/db.json
+*.log
