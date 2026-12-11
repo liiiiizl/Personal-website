@@ -517,7 +517,12 @@
           <div class="guestbook-list reveal">
             <div class="guestbook-list-head">
               <span>最近的留言</span>
-              <span data-guestbook-count>加载中</span>
+              <span class="guestbook-list-meta">
+                <span data-guestbook-count>加载中</span>
+                <a class="guestbook-admin-link" href="/admin" target="_blank" rel="noreferrer">
+                  管理留言 <span aria-hidden="true">↗</span>
+                </a>
+              </span>
             </div>
             <div class="guestbook-items" data-guestbook-items>
               <p class="guestbook-empty">还没有人留言，来做第一个吧。</p>
@@ -584,6 +589,7 @@
         <a href="#work">作品</a>
         <a href="#guestbook">留言</a>
         <a href="#contact">联系</a>
+        <a href="/admin" target="_blank" rel="noreferrer">管理留言</a>
         <a href="#top">回到顶部 ↑</a>
       </nav>
     </div>

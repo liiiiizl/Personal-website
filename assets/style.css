@@ -2116,6 +2116,32 @@ ol {
   text-transform: uppercase;
 }
 
+.guestbook-list-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.guestbook-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--line-dark);
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.guestbook-admin-link:hover {
+  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+}
+
 .guestbook-item {
   padding-block: 20px;
   border-bottom: 1px solid var(--line);

@@ -56,6 +56,7 @@ npm run db:init
 
 后台地址：<http://127.0.0.1:4173/admin>
 
+- 前台留言板右上角和页脚都有「管理留言」入口，点击会打开后台登录页（仍需密码）。
 - 管理密码保存在 `config/admin.json`（已被 `.gitignore` 忽略，不会进仓库），模板见 `config/admin.example.json`。
 - 换密码：修改 `config/admin.json` 里的 `password`，重启服务。`sessionSecret` 用于签名登录状态，换掉会让已登录会话立即失效。
 - 登录状态默认保持 12 小时（`sessionHours`）。
