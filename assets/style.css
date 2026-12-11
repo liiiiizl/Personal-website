@@ -897,6 +897,14 @@ ol {
   animation: spin 24s linear infinite;
 }
 
+.portrait-avatar {
+  position: relative;
+  z-index: 1;
+  width: 76%;
+  max-width: 360px;
+  height: auto;
+}
+
 .portrait-initial {
   position: relative;
   z-index: 1;
@@ -1901,7 +1909,7 @@ ol {
 
 .contact-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 12px;
 }

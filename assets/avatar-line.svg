@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" fill="none">
+  <g stroke="#1d1d1b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 420c12-68 62-102 150-102s138 34 150 102"/>
+    <path d="M150 282v50M210 282v50"/>
+    <path d="M104 178c0-66 34-104 76-104s76 38 76 104c0 66-34 116-76 116s-76-50-76-116z"/>
+    <path d="M104 184c-13-3-20 7-17 24 3 15 11 21 21 17"/>
+    <path d="M256 184c13-3 20 7 17 24-3 15-11 21-21 17"/>
+    <circle cx="144" cy="200" r="25"/>
+    <circle cx="216" cy="200" r="25"/>
+    <path d="M169 200h22M119 196l-15-9M241 196l15-9"/>
+    <path d="M138 200h12M210 200h12"/>
+    <path d="M128 175c9-6 20-7 30-4M202 171c10-3 21-2 30 4"/>
+    <path d="M180 206v27l-10 8"/>
+    <path d="M161 262c12 9 26 9 38 0"/>
+    <path d="M148 328l32 28 32-28"/>
+    <path d="M118 366c16-12 38-18 62-20M242 366c-16-12-38-18-62-20"/>
+  </g>
+
+  <path d="M110 168c2-52 32-86 70-86s68 32 70 76c-18-14-40-20-66-17-30 3-56 16-74 27z" fill="#1d1d1b"/>
+  <path d="M124 141c10-22 30-38 56-44" stroke="#f2efe6" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+
+  <circle cx="144" cy="200" r="22" fill="#f2efe6" opacity=".15"/>
+  <circle cx="216" cy="200" r="22" fill="#f2efe6" opacity=".15"/>
+
+  <rect x="168" y="372" width="24" height="18" fill="#f46445" stroke="#1d1d1b" stroke-width="1.6"/>
+  <text x="180" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="9" fill="#1d1d1b">L</text>
+</svg>

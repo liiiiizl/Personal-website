@@ -253,18 +253,19 @@
   };
 
   document.querySelectorAll("[data-copy]").forEach((button) => {
+    const label = button.querySelector("small");
+    const originalLabel = label?.textContent ?? "";
     button.addEventListener("click", async () => {
       const value = button.dataset.copy;
       try {
         await copyText(value);
         button.classList.add("is-copied");
-        const label = button.querySelector("small");
         if (label) label.textContent = "已复制";
         if (feedback) feedback.textContent = `已复制：${value}`;
         window.clearTimeout(feedbackTimer);
         feedbackTimer = window.setTimeout(() => {
           button.classList.remove("is-copied");
-          if (label) label.textContent = button.dataset.copy === "Lzliiin0812" ? "Lzliiin0812" : "点击复制";
+          if (label) label.textContent = originalLabel;
           if (feedback) feedback.textContent = "";
         }, 2400);
       } catch {
